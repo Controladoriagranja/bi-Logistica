@@ -14,7 +14,7 @@ const numericas=new Set(['entregas','dias_aberto','dias_atraso']);
 function initTable(){
  $('openTable').innerHTML='<table class="open-table"><colgroup>'+cols.map(([key])=>'<col style="width:'+larguras[key]+'%">').join('')+'</colgroup><thead><tr>'+cols.map(([key,label])=>'<th data-col="'+key+'" aria-sort="'+(key===sort?(desc?'descending':'ascending'):'none')+'"><button data-sort="'+key+'">'+label+' '+(key===sort?(desc?'↓':'↑'):'↕')+'</button></th>').join('')+'</tr></thead><tbody></tbody></table>';
  $('openTable').scrollTop=0;
- $('openTable').querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{desc=sort===b.dataset.sort?!desc:false;sort=b.dataset.sort;load();});
+ $('openTable').querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{desc=sort===b.dataset.sort?!desc:['entregas','dias_aberto','km','dias_atraso','viagens_qtd'].includes(b.dataset.sort);sort=b.dataset.sort;load();});
 }
 function celula(r,key){
  if(key==='viagens_qtd')return Number(r.viagens_qtd)>0?'<button type="button" class="otif-events-link" data-event-resource="devolucoes/ocorrencias-viagem" data-event-unit="'+esc(r.unidade)+'" data-event-ocs="'+esc(r.oc)+'" data-event-inicio="'+esc(r.carregamento||'2026-11-01')+'" data-event-fim="'+esc(now)+'" title="Abrir as ocorrências de viagem desta carga">'+esc((r.viagens_descricoes||[]).join(' · '))+'<small>'+num(r.viagens_qtd)+' ocorrência(s)</small></button>':'—';
