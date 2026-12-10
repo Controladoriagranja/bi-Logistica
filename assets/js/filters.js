@@ -15,7 +15,7 @@ window.SuprimentosFilters=class {
   host.innerHTML='<form id="formFiltros"><div class="com-filter-head"><h2>Filtros</h2><div class="com-actions"><button type="button" class="button secondary" id="limpar">Limpar filtros</button></div></div><div class="com-filter-grid com-main-filters">'+this.fields.slice(0,this.primaryCount).map(([k,label])=>this.field(k,label)).join('')+(options.relatorio==='saving'?'<label>Data referência da última compra<input type="date" name="referencia" min="2020-01-01" max="'+(options.hoje||options.periodo.fim)+'" required></label>':'')+'</div><details class="com-more" id="outrosFiltros"><summary>Outros filtros <span id="outrosAtivos"></span></summary><div class="com-filter-grid">'+this.fields.slice(this.primaryCount).map(([k,label])=>this.field(k,label)).join('')+'<input type="hidden" name="inicio"><input type="hidden" name="fim"></div></details><p class="com-filter-note">Os filtros são aplicados automaticamente.</p></form>';
   this.form=host.querySelector('form');const end='',begin='';
   if(options.relatorio==='saving')this.form.elements.referencia.value=query.get('referencia')||options.padrao.referencia;
-  this.form.elements.inicio.value='';this.form.elements.fim.value='';
+  this.form.elements.inicio.value=query.get('inicio')||'';this.form.elements.fim.value=query.get('fim')||'';
   if(['conformidade','cte'].includes(options.relatorio)){host.querySelector('#outrosFiltros').hidden=true;for(const k of ['inicio','fim']){this.form.elements[k].disabled=true;this.form.elements[k].closest('label').hidden=true;}}
   for(const k of ['inicio','fim']){this.form.elements[k].min=options.periodo.inicio;this.form.elements[k].max=options.periodo.fim;}
   for(const [k] of this.fields){
