@@ -1,0 +1,112 @@
+/* A visão principal ocupa a janela; consultas detalhadas abrem em diálogo. */
+.shell{max-width:2100px;margin:auto;height:calc(100dvh - 26px);padding:10px 16px 12px;display:flex;flex-direction:column;min-height:610px}
+.embedded .shell{height:100dvh}
+.page-header{flex-shrink:0;min-height:48px;margin-bottom:12px}
+.executive-filters{display:flex;align-items:end;justify-content:flex-start;gap:12px;padding:10px 14px;flex-shrink:0}
+.executive-filters h2{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:6px}
+.button-group{display:flex;flex-wrap:wrap;gap:6px}
+.button-group button{font-size:11px;min-height:33px;padding:8px 11px;background:var(--stripe)}
+.button-group button[aria-pressed=true]{background:#7a1726;color:white;border-color:#7a1726;font-weight:650}
+.group-button{margin-left:0}.reference-controls{display:flex;align-items:end;gap:8px;flex-shrink:0}.reference-controls input{width:165px}
+#context{margin:6px 0;font-size:10px;flex-shrink:0}#error,.notice{margin:5px 0;padding:8px 12px;flex-shrink:0}
+#content{flex:1;min-height:0;display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:minmax(180px,1fr) minmax(270px,1.35fr);gap:10px}
+.kpis{grid-column:1;grid-row:1 / 3;display:flex;flex-direction:column;gap:0;margin:0;padding:15px;min-width:0}
+.kpis>h2{font-size:14px;margin:0;padding-bottom:8px}.kpi{flex:1;min-height:0;min-width:0;text-align:left;padding:12px 0;display:flex;flex-direction:column;justify-content:center;gap:8px;border-bottom:1px solid var(--border)}
+.kpi span,.kpi small{font-size:11px;line-height:1.45}.kpi strong{font-size:clamp(19px,1.35vw,25px);white-space:nowrap;letter-spacing:-.6px;font-variant-numeric:tabular-nums}.help-button{margin-top:12px;align-self:start;font-size:11px}
+.chart-panel{grid-column:2;min-width:0;min-height:0;padding:12px 14px;margin:0;display:flex;flex-direction:column;gap:5px}.revenue-panel{grid-row:1}.accounts-panel{grid-row:2}
+.chart-panel>header{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-shrink:0}.chart-panel h2{font-size:14px;margin:0}.chart-panel header p{font-size:10px;margin:4px 0 1px}.chart-unit{font-size:10px;color:var(--muted)}
+.chart-scroll{flex:1;min-height:0;min-width:0;overflow:hidden}.chart{height:100%;width:100%;min-width:0}.table-button{font-size:10px;padding:6px 9px;white-space:nowrap}
+.account-buttons{flex-shrink:0;margin:1px 0}.account-buttons button{font-size:10px;min-height:29px;padding:6px 9px}
+.account-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:7px 12px;background:var(--stripe);border-radius:7px;flex-shrink:0}.account-summary>div{display:grid;gap:2px}.account-summary span,.account-summary small{font-size:10px;line-height:1.3}.account-summary strong{font-size:19px;letter-spacing:-.4px}
+.notice{border-left:3px solid #bd9226;background:#fff4ce;border-radius:5px;color:#66511b;line-height:1.5}.explanation p{margin:12px 0;line-height:1.6}.map-item{font-size:11px;line-height:1.7;margin-top:10px}dialog>header{display:flex;justify-content:space-between;align-items:center;gap:12px}dialog .table-scroll{max-height:65vh}dialog{width:min(1100px,95vw)}[data-theme=dark] .notice{background:#403622;color:#f3dc9c}
+@media(max-width:1250px){#content{grid-template-columns:235px minmax(0,1fr)}.kpi strong{font-size:20px}.account-buttons button{padding:6px;font-size:10px}.chart-panel{padding:10px}.button-group{gap:4px}.group-button{margin-left:0}}
+@media(max-width:1000px){.shell{height:auto;min-height:0}.executive-filters{flex-wrap:wrap}.reference-controls{margin-left:0}#content{flex:none;grid-template-columns:215px minmax(0,1fr);grid-template-rows:250px 370px}.account-buttons{gap:4px}.kpi{padding:10px 0}.kpi strong{font-size:18px}.kpis{padding:12px}.account-summary strong{font-size:17px}.chart-panel h2{font-size:13px}}
+@media(max-width:700px){.shell{padding:10px}#content{display:flex;flex-direction:column}.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpis>h2{grid-column:1 / -1}.kpi{padding:8px 0}.kpi strong{font-size:19px}.kpis .help-button{margin-top:0;grid-column:1 / -1}.revenue-panel{height:285px}.accounts-panel{height:400px}.chart-unit{display:none}.reference-controls{margin-left:0}.chart-scroll{overflow-x:auto}.chart{min-width:620px}.account-summary{gap:8px;padding:8px}.account-summary strong{font-size:17px}}
+@media(max-width:400px){.kpis{grid-template-columns:minmax(0,1fr)}.kpi strong{font-size:23px}.reference-controls{width:100%}.reference-controls label{flex:1}.reference-controls input{width:100%}.accounts-panel{height:440px}.account-summary{grid-template-columns:1fr}.updated{max-width:125px}.heading{gap:10px}.page-header h1{font-size:19px}}
+
+.panel-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+
+.executive-filters>#refresh{margin-left:auto}
+
+.filter-actions{margin-left:auto;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.view-switch{display:flex;padding:3px;border:1px solid var(--border);border-radius:9px;background:var(--stripe);gap:2px}
+.view-switch button{border:0;background:transparent;font-size:11px;min-height:29px;padding:7px 12px;color:var(--muted)}
+.view-switch button[aria-pressed=true]{background:var(--bg);color:#7a1726;box-shadow:0 1px 4px #0002;font-weight:600}
+.company-filter{position:relative;min-width:230px;align-self:end;font-size:12px}
+.company-filter summary{list-style:none;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--stripe);cursor:pointer}
+.company-filter summary:after{content:'▾';float:right;margin-left:16px}.company-options{position:absolute;top:calc(100% + 6px);left:0;z-index:50;min-width:270px;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:9px;box-shadow:0 6px 22px #0002}
+.company-options label{display:flex;align-items:center;gap:8px;padding:9px 6px;color:var(--text);cursor:pointer;font-size:12px}.company-options input{width:14px;height:14px;accent-color:#7a1726;margin:0}.company-options>label{border-bottom:1px solid var(--border);font-weight:600}
+.income-panel{display:flex;flex-direction:column;flex:1;min-height:0;padding:10px;margin:0;gap:6px}.income-panel>header{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-shrink:0}.income-panel h2{font-size:14px;color:#7a1726;margin:0}.income-panel p,.income-panel header span{font-size:11px;color:var(--muted);margin:4px 0}.income-scroll{overflow:auto;flex:1;min-height:0;scrollbar-color:#999 #eee}.income-panel table{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;font-size:10px;min-width:700px}.income-panel th,.income-panel td{padding:3px 6px;line-height:1.25;text-align:center;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;height:23px;white-space:nowrap}.income-panel thead th{position:sticky;background:var(--bg);z-index:4;color:var(--text);font-weight:600}.income-panel thead tr:first-child th{top:0;height:23px;border-top:1px solid #7a1726}.income-panel thead tr:nth-child(2) th{top:23px;height:23px}.income-panel thead tr:nth-child(3) th{top:46px;height:23px;border-bottom:2px solid #7a1726}.income-panel .dre-reference{background:var(--stripe);font-size:11px}.income-panel .account-cell{position:sticky;left:0;width:280px;min-width:280px;text-align:left;white-space:normal;background:var(--bg);z-index:2}.income-panel thead .account-cell{z-index:6;border-bottom:2px solid #7a1726}.income-panel tbody tr:nth-child(even) td{background:var(--stripe)}.income-panel .company-start{border-left:1px solid #7a1726}.income-panel .dre-total td{font-weight:650;border-top:1px solid #7a1726}.income-panel .dre-code{display:inline-block;min-width:32px;color:var(--muted);font-size:9px}.income-panel .negative{color:#a52d42}.income-note{flex-shrink:0;line-height:1.5}
+[data-theme=dark] .view-switch button[aria-pressed=true],[data-theme=dark] .income-panel h2{color:#f3b3c0}
+@media(max-width:1000px){.income-panel{min-height:450px;max-height:75vh}.filter-actions{gap:6px}.income-panel .account-cell{width:260px;min-width:260px}}
+@media(max-width:700px){.filter-actions{margin-left:0}.income-panel>header{align-items:start;flex-direction:column}.income-panel .account-cell{width:210px;min-width:210px}.company-filter{min-width:200px}}
+
+/* Receita e custo utilizam os mesmos períodos, sem aumentar a coluna lateral. */
+.kpi{gap:5px;padding:8px 0}
+.kpi-amount{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi .kpi-value-label{font-size:9px;color:var(--muted);line-height:1.25}
+.kpi .kpi-cost strong{font-size:clamp(17px,1.15vw,21px);color:var(--muted);letter-spacing:-.4px}
+@media(max-width:1250px){.kpi .kpi-cost strong{font-size:18px}}
+@media(max-width:1000px) and (min-width:701px){.kpi strong,.kpi .kpi-cost strong{font-size:17px}.kpi{gap:4px;padding:6px 0}.kpi small{font-size:10px}}
+
+.kpi strong{line-height:1.12}.kpi-amount{gap:1px}
+@media(min-width:1001px) and (max-height:850px){
+ .kpis{padding:12px}.kpis>h2{padding-bottom:5px;font-size:13px}
+ .kpi{gap:2px;padding:5px 0}.kpi>span{font-size:10px;line-height:1.2}
+ .kpi strong{font-size:18px}.kpi .kpi-cost strong{font-size:16px}
+ .kpi .kpi-value-label{font-size:9px;line-height:1.1}.kpi small{font-size:10px;line-height:1.25}
+ .kpis .help-button{margin-top:8px;padding:7px 10px;min-height:30px}
+}
+
+/* Mesma apresentação compacta do comparativo PCP. */
+.dre-filters{display:flex;align-items:end;gap:12px;flex:1;min-width:0}.dre-filters-title{align-self:center;font-size:12px;margin-right:4px}.dre-field{display:grid;gap:5px;min-width:100px;flex:1}.dre-field>span{font-size:11px;color:var(--muted)}.dre-field:has(#dre-company){flex:1.6}
+.dre-multi{position:relative;min-width:0}.dre-multi summary{display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none;height:36px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:var(--stripe);font-size:11px;cursor:pointer}.dre-multi summary::-webkit-details-marker{display:none}.dre-multi[open]{z-index:30}.dre-multi[open] summary{border-color:#7a1726;box-shadow:0 0 0 2px #7a17261a}.dre-summary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dre-menu{position:absolute;top:calc(100% + 5px);left:0;width:max(100%,240px);max-width:calc(100vw - 32px);border:1px solid var(--border);border-radius:10px;background:var(--bg);box-shadow:0 6px 20px #3427251a;overflow:hidden}.dre-search{padding:9px;border-bottom:1px solid var(--border)}.dre-search input{width:100%;height:36px;min-height:36px;padding:0 10px;font-size:12px;background:var(--stripe)}.dre-options{max-height:232px;overflow:auto;padding:0 6px 6px}.dre-option{display:flex;align-items:center;flex-direction:row;gap:9px;min-height:38px;padding:8px;margin:0;color:var(--muted);font-size:12px;cursor:pointer}.dre-option[hidden]{display:none}.dre-option input{width:14px;height:14px;min-height:14px;margin:0;accent-color:#7a1726}.dre-all{position:sticky;top:0;background:var(--bg);font-weight:600;border-bottom:1px solid var(--border)}.dre-count{padding:8px 14px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}#dreClear{height:36px;min-height:36px;white-space:nowrap;font-size:11px}.executive-filters:has(#dreFilters:not([hidden])){align-items:end}.income-panel th,.income-panel td{font-size:11px;height:25px;padding:4px 7px}.income-panel tbody tr:nth-child(odd) td{background:var(--bg)}.income-panel .dre-reference{background:var(--stripe);border-top:1px solid #7a1726;color:var(--text)}
+@media(max-width:1100px){.executive-filters:has(#dreFilters:not([hidden])){flex-wrap:wrap}.dre-filters{flex-basis:100%}.dre-field{min-width:0}}
+@media(max-width:600px){.dre-filters{display:grid;grid-template-columns:1fr 1fr}.dre-filters-title{grid-column:1 / -1}.dre-menu{width:240px}.dre-field:nth-child(odd) .dre-menu{left:auto;right:0}}
+
+.cash-flow-panel{padding:24px;margin-top:12px}.cash-flow-panel p{font-size:14px;margin:12px 0;color:var(--muted)}
+
+/* Limites de competência mais fortes que as divisórias entre empresas. */
+.income-panel .company-start{border-left:1px solid var(--border)}
+.income-panel .month-start{border-left:2px solid #9e2638}
+.income-panel thead .dre-reference{height:38px;padding:4px 8px;background:#f1e7e8;border-top:2px solid #9e2638;border-bottom:1px solid #9e2638}
+.dre-month-title{display:block;font-size:12px;font-weight:700;text-transform:capitalize;line-height:15px;color:#591622}
+.dre-month-date{display:block;font-size:9px;font-weight:400;line-height:12px;color:var(--muted)}
+.income-panel thead tr:nth-child(2) th{top:38px}
+.income-panel thead tr:nth-child(3) th{top:61px}
+.income-panel tbody td:last-child,.income-panel thead tr:nth-child(2) th:last-child,.income-panel thead tr:nth-child(3) th:last-child,.income-panel thead .dre-reference:last-child{border-right:2px solid #9e2638}
+[data-theme=dark] .income-panel thead .dre-reference{background:#38262b}
+[data-theme=dark] .dre-month-title{color:#f3c7cf}
+
+/* Geometria definida antes da rolagem; cabeçalhos e contas não se redimensionam. */
+.income-scroll{position:relative;isolation:isolate;overflow-anchor:none;scrollbar-gutter:stable;scroll-behavior:auto}
+.income-panel table{table-layout:fixed;overflow-anchor:none}
+.income-panel .account-cell{width:280px;min-width:280px;max-width:280px;overflow-wrap:anywhere;box-shadow:1px 0 0 var(--border)}
+
+
+/* O cabeçalho inteiro participa da mesma rolagem nativa do corpo da tabela. */
+.income-panel thead{position:static;z-index:auto}
+.income-panel thead th{position:static;will-change:auto}
+.income-panel thead .account-cell{position:sticky;left:0;top:auto;z-index:6}
+.income-panel .account-cell{will-change:auto}
+
+/* Cabeçalho e valores compartilham a superfície de rolagem, sem camada vertical fixa. */
+.income-panel thead th{top:auto!important;transform:none;transition:none;animation:none}
+.income-panel thead{transform:none;transition:none;animation:none}
+
+/* Fundo contínuo por competência, no mesmo padrão dos blocos do PCP. */
+#incomeTable .month-white{background:var(--bg)}
+#incomeTable .month-beige{background:var(--stripe)}
+
+.dre-field[hidden]{display:none!important}.executive-filters:has(#companyButtons:not([hidden])){flex-wrap:wrap}.executive-filters:has(#companyButtons:not([hidden])) .dre-filters{flex:1;min-width:420px}
+@media(max-width:600px){.executive-filters:has(#companyButtons:not([hidden])) .dre-filters{min-width:0;width:100%;flex-basis:100%}}
+
+#companyButtons{min-width:0;max-width:100%}@media(max-width:700px){.filter-actions{max-width:100%;flex-wrap:wrap;flex-shrink:1}.view-switch{max-width:100%;flex-wrap:wrap}}
+
+/* Espaço para alternar a DRE entre meses e acumulados dos anos. */
+.executive-filters{gap:6px;padding:10px}.dre-filters{gap:6px}.dre-field{min-width:86px}.dre-field:has(#dre-company){flex:1.3}.filter-actions{gap:6px}.view-switch button{padding-inline:9px}
+.dre-annual-toggle{height:36px;min-height:36px;flex:none;white-space:nowrap;padding:0 10px;font-size:11px}
+.dre-annual-toggle[aria-pressed=true]{background:#7a1726;color:#fff;border-color:#7a1726}.dre-annual-toggle[hidden]{display:none!important}
+.dre-annual-disabled{opacity:.55}.dre-annual-disabled summary{cursor:default}
+@media(max-width:600px){.dre-field{min-width:0}.dre-annual-toggle{width:100%;align-self:end}}
