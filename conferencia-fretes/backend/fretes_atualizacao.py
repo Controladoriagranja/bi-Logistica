@@ -23,7 +23,11 @@ def planejar(hoje,unidades):
   q.execute('SET LOCAL statement_timeout=30000')
   q.execute("SELECT DISTINCT unidade,date_trunc('month',data)::date FROM controladoria.fretes_painel WHERE status NOT IN ('AG','PG') AND situacao<>'Ausente na última consulta' AND data<=%s",(hoje,))
   rows=q.fetchall()
- return periodos(hoje,unidades,rows)
+ import os
+ if os.environ.get('FRETES_HISTORICO_FIM_SEMANA')!='1':rows=[]
+ plano=periodos(hoje,unidades,rows)
+ if os.environ.get('FRETES_HISTORICO_FIM_SEMANA')=='1':plano=[r for r in plano if not periodo_confirmado(*r)]
+ return plano
 
 
 def importar_com_espera():
@@ -49,3 +53,21 @@ def arquivo_reutilizavel(arquivo,agora=None):
  try:meta=json.loads(sidecar.read_text(encoding='utf-8'))
  except (OSError,ValueError):return False
  return meta.get('sha256')==hashlib.sha256(arquivo.read_bytes()).hexdigest()
+
+
+def periodo_confirmado(unidade,inicio,fim):
+ import json,hashlib
+ p=Path(r'C:/BI_Granja/Automacao/Controladoria_Fretes_20261204/historico_concluidos.json')
+ records=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
+ r=records.get('|'.join(map(str,(unidade,inicio,fim))))
+ if not r:return False
+ f=Path(r['arquivo'])
+ return f.exists() and hashlib.sha256(f.read_bytes()).hexdigest()==r['sha256']
+
+def confirmar_periodo(unidade,inicio,fim,arquivo):
+ import json,hashlib,os
+ if os.environ.get('FRETES_HISTORICO_FIM_SEMANA')!='1':return
+ p=Path(r'C:/BI_Granja/Automacao/Controladoria_Fretes_20261204/historico_concluidos.json')
+ records=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
+ records['|'.join(map(str,(unidade,inicio,fim))) ]={'arquivo':str(arquivo),'sha256':hashlib.sha256(Path(arquivo).read_bytes()).hexdigest()}
+ t=p.with_suffix('.tmp');t.write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding='utf-8');t.replace(p)
