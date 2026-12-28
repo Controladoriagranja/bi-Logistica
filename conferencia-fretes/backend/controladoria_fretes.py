@@ -58,7 +58,7 @@ def span(source):
     except ValueError:return 9999
 
 def prepare(raw):
-    # Escolhe a exportação de menor intervalo e mais recente para cada resumo.
+    # Escolhe a exportação mais recente; em empate usa o menor intervalo.
     # Mantém todos os CT-es da mesma exportação; não apaga a evidência do alerta.
     snapshots=defaultdict(list)
     for r in raw:
@@ -67,7 +67,7 @@ def prepare(raw):
         if not clean(r['oc']).isdigit() or not clean(r['resumo']).isdigit():continue
         r['empresa']='01';r['oc']=clean(r['oc']);r['resumo']=clean(r['resumo'])
         key=(r['empresa'],r['unidade'],r['oc'],r['resumo'])
-        priority=(-span(r['source']),str(r.get('updated') or ''),r['source'])
+        priority=(str(r.get('updated') or ''),-span(r['source']),r['source'])
         snapshots[key].append((priority,r))
     result=[]
     for group,records in snapshots.items():
