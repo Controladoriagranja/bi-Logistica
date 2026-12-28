@@ -24,3 +24,28 @@ def planejar(hoje,unidades):
   q.execute("SELECT DISTINCT unidade,date_trunc('month',data)::date FROM controladoria.fretes_painel WHERE status NOT IN ('AG','PG') AND situacao<>'Ausente na última consulta' AND data<=%s",(hoje,))
   rows=q.fetchall()
  return periodos(hoje,unidades,rows)
+
+
+def importar_com_espera():
+ """Codigo 2 e arquivo recente em gravacao; nao e falha de dados nem exige novo ERP."""
+ import subprocess,time,os
+ logpath=Path(r'C:/BI_Granja/Automacao/Controladoria_Fretes_20261204/importacao_fretes.log')
+ cmd=[r'C:/BI_Granja/Banco/postgresql_granja/.venv/Scripts/python.exe','-u',r'C:/BI_Granja/Banco/postgresql_granja/importador/importar.py','--pasta','Logistica/Frete']
+ for attempt in range(40):
+  r=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding='utf-8',errors='replace',creationflags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0)
+  with logpath.open('a',encoding='utf-8') as log:log.write(r.stdout)
+  if r.returncode==0:return
+  if r.returncode!=2 and 'Outro importador' not in r.stdout:raise RuntimeError('Importacao falhou; consultar '+str(logpath))
+  print('Aguardando estabilidade dos arquivos/importador; sem repetir coleta ERP.',flush=True)
+  time.sleep(15)
+ raise RuntimeError('Importacao aguardando estabilidade por mais de 10 minutos')
+
+def arquivo_reutilizavel(arquivo,agora=None):
+ import json,hashlib,time
+ arquivo=Path(arquivo);agora=time.time() if agora is None else agora
+ if not arquivo.exists() or agora-arquivo.stat().st_mtime>7200:return False
+ sidecar=arquivo.parent.parent/'Frete_Cores'/(arquivo.name+'.cores.json')
+ if not sidecar.exists():return False
+ try:meta=json.loads(sidecar.read_text(encoding='utf-8'))
+ except (OSError,ValueError):return False
+ return meta.get('sha256')==hashlib.sha256(arquivo.read_bytes()).hexdigest()
