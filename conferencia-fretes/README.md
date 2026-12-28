@@ -2,8 +2,9 @@
 
 Painel independente do BI de Logística, com acesso validado pela CENTRAL.
 
-- Sem conhecimento e título: pendente de lançamento.
-- Conhecimento e título com status PL: pendente de pagamento.
+- Amarelo no HTML oficial: pendente de lançamento de CT-e. Azul: outras etapas, conforme a sigla financeira.
+- PL: pendente de liberação; LB: liberado para pagamento; PG: pago; AG: agrupado, considerado pago.
+- Cores são capturadas da origem, sem inferência pelo status. Quando indisponíveis, a linha fica no padrão neutro.
 - Mesma empresa/unidade/OC/resumo com CT-es distintos: possível duplicidade, inclusive quando um documento só existe no histórico.
 - Resumos diferentes na mesma OC não geram alerta.
 - Documento ausente da exportação mais recente: mantido para conferência, sem inferir pagamento.
