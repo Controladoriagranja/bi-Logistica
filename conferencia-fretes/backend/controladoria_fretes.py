@@ -125,6 +125,50 @@ async def authorize(request:Request):
 
 def selected(value):return set(filter(None,value.split(',')))
 
+def exportar_fretes_excel(rows,filters,updated):
+    from io import BytesIO
+    from zoneinfo import ZoneInfo
+    from fastapi.responses import Response
+    from openpyxl import Workbook
+    from openpyxl.cell import WriteOnlyCell
+    from openpyxl.styles import Font,PatternFill
+    from openpyxl.utils import get_column_letter
+    columns=[('data','Carregamento'),('unidade_nome','Unidade'),('oc','Ordem de carga'),('resumo','Resumo de frete'),('transportador','Transportadora'),('romaneio','Romaneio'),('cte','Conhecimento / CT-e'),('nota','Nota'),('titulo','Título'),('status','Status ERP'),('status_descricao','Descrição do status'),('vencimento','Vencimento'),('pagamento','Pagamento'),('frete_total','Frete total'),('situacao','Situação'),('cor_agrosys','Cor original Agrosys'),('ultima_visualizacao','Última identificação'),('duplicidade','Possível duplicidade'),('ctes_distintos','Quantidade de CT-es')]
+    book=Workbook(write_only=True);sheet=book.create_sheet('Fretes');sheet.freeze_panes='C2';sheet.sheet_view.showGridLines=False
+    for i,(key,label) in enumerate(columns,1):sheet.column_dimensions[get_column_letter(i)].width=42 if key=='transportador' else 31 if key in ('situacao','status_descricao') else 21
+    header=[]
+    for key,label in columns:
+        cell=WriteOnlyCell(sheet,value=label);cell.font=Font(bold=True,color='FFFFFF');cell.fill=PatternFill('solid',fgColor='7A1726');header.append(cell)
+    sheet.append(header)
+    for row in rows:
+        cells=[];rgb={'amarelo':'FFFFCE','azul':'DBE5F1'}.get(row.get('cor_agrosys'))
+        for key,label in columns:
+            value=row.get(key)
+            if key in ('data','vencimento','pagamento'):value=date.fromisoformat(value[:10]) if value else None
+            elif key=='duplicidade':value='Sim' if value else 'Não'
+            elif key=='status_descricao':value=value or STATUS_DESCRIPTIONS.get(clean(row.get('status')).upper(),'')
+            elif key=='cor_agrosys':value={'amarelo':'Amarelo','azul':'Azul'}.get(value,'Não disponível')
+            cell=WriteOnlyCell(sheet,value=value)
+            if isinstance(value,str):cell.data_type='s'  # Dados da fonte nunca sao formulas.
+            if key in ('data','vencimento','pagamento'):cell.number_format='dd/mm/yyyy'
+            if key=='frete_total':cell.number_format='"R$" #,##0.00'
+            if rgb:cell.fill=PatternFill('solid',fgColor=rgb)
+            cells.append(cell)
+        sheet.append(cells)
+    sheet.auto_filter.ref=f'A1:{get_column_letter(len(columns))}{len(rows)+1}'
+    metadata=book.create_sheet('Filtros e referência')
+    metadata.append(['Conferência de Fretes','Exportação completa dos filtros selecionados'])
+    metadata.append(['Registros exportados',len(rows)])
+    metadata.append(['Gerado em (Brasília)',datetime.now(ZoneInfo('America/Sao_Paulo')).strftime('%d/%m/%Y %H:%M:%S')])
+    metadata.append(['Última atualização dos dados',str(updated or '')])
+    for key,label in [('inicio','Data inicial'),('fim','Data final'),('unidade','Unidades'),('situacao','Situações'),('transportador','Transportadoras'),('q','Pesquisa'),('alerta','Alerta'),('grupo','Grupo selecionado')]:
+        a=WriteOnlyCell(metadata,value=label);b=WriteOnlyCell(metadata,value=str(filters.get(key) or 'Todos'));b.data_type='s';metadata.append([a,b])
+    metadata.append(['Escopo','Todos os registros correspondentes aos filtros, sem o limite de paginação da tela.'])
+    metadata.column_dimensions['A'].width=35;metadata.column_dimensions['B'].width=90
+    output=BytesIO();book.save(output)
+    return Response(content=output.getvalue(),media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',headers={'Content-Disposition':'attachment; filename="Conferencia_Fretes.xlsx"','Cache-Control':'no-store','X-Export-Rows':str(len(rows))})
+
+
 def criar_router_controladoria(banco):
     router=APIRouter(prefix='/api/controladoria',dependencies=[Depends(authorize)],tags=['Controladoria'])
     @router.get('/fretes/historico')
@@ -145,7 +189,7 @@ def criar_router_controladoria(banco):
             rows.append({k:v for k,v in r.items() if k not in {'source','updated','source_current'}})
         return {'ok':True,'total':len(rows),'dados':rows}
     @router.get('/fretes')
-    def fretes(inicio:date|None=None,fim:date|None=None,unidade:str='',situacao:str='',alerta:str='',q:str='',grupo:str='',transportador:str='',ordenar:str='data',desc:bool=True,pagina:int=1,tamanho:int=200):
+    def fretes(inicio:date|None=None,fim:date|None=None,unidade:str='',situacao:str='',alerta:str='',q:str='',grupo:str='',transportador:str='',ordenar:str='data',desc:bool=True,pagina:int=1,tamanho:int=200,exportar:bool=False):
         if inicio and fim and inicio>fim:raise HTTPException(422,'Período inválido.')
         if pagina<1 or not 1<=tamanho<=500:raise HTTPException(422,'Paginação inválida.')
         where=['TRUE'];args=[]
@@ -155,7 +199,11 @@ def criar_router_controladoria(banco):
             if value:where.append(key+'=ANY(%s)');args.append(list(selected(value)))
         if alerta=='duplicidade':where.append('duplicidade')
         if grupo:where.append('grupo=%s');args.append(grupo)
-        if q:
+        q=q.strip()
+        if q.isascii() and q.isdigit():
+            where.append("(oc=%s OR resumo=%s OR cte=%s OR titulo=%s OR nota=%s)")
+            args.extend([q]*5)
+        elif q:
             where.append("concat_ws(' ',oc,resumo,cte,titulo,nota,transportador) ILIKE %s ESCAPE '~'")
             args.append('%'+q.replace('~','~~').replace('%','~%').replace('_','~_')+'%')
         keys={'data':'data','unidade_nome':"payload->>'unidade_nome'",'oc':'oc','resumo':'resumo','cte':'cte','titulo':'titulo','nota':'nota','status':'status','vencimento':"payload->>'vencimento'",'pagamento':"payload->>'pagamento'",'frete_total':'frete_total','transportador':'transportador','situacao':'situacao','ctes_distintos':"(payload->>'ctes_distintos')::int",'romaneio':"payload->>'romaneio'"}
@@ -166,11 +214,14 @@ def criar_router_controladoria(banco):
         with banco() as c:
             meta=c.execute("SELECT atualizado_em,consolidado_em FROM controladoria.fretes_estado WHERE chave='fretes'").fetchone()
             if not meta:raise HTTPException(503,'A primeira conferência dos fretes está sendo preparada.')
+            if exportar:
+                all_rows=c.execute('SELECT payload FROM controladoria.fretes_painel WHERE '+predicate+' ORDER BY '+expression+(' DESC' if desc else ' ASC')+' NULLS LAST,grupo,cte,nota',args).fetchall()
+                return exportar_fretes_excel([r['payload'] for r in all_rows],{'inicio':inicio,'fim':fim,'unidade':unidade,'situacao':situacao,'transportador':transportador,'q':q,'alerta':alerta,'grupo':grupo},meta['atualizado_em'])
             summary=c.execute("SELECT count(*) total,count(DISTINCT grupo) FILTER(WHERE duplicidade) duplicidades,count(*) FILTER(WHERE duplicidade) registros_alerta,coalesce(sum(frete_total),0) valor FROM controladoria.fretes_painel WHERE "+predicate,args).fetchone()
             counts=c.execute('SELECT situacao,count(*) n FROM controladoria.fretes_painel WHERE '+predicate+' GROUP BY situacao',args).fetchall()
             rows=c.execute('SELECT payload FROM controladoria.fretes_painel WHERE '+predicate+' ORDER BY '+expression+(' DESC' if desc else ' ASC')+' NULLS LAST,grupo,cte,nota LIMIT %s OFFSET %s',[*args,tamanho,(pagina-1)*tamanho]).fetchall()
             carriers=c.execute("SELECT DISTINCT transportador FROM controladoria.fretes_painel WHERE transportador<>'' ORDER BY 1").fetchall()
         total=summary.pop('total');summary['valor']=float(summary['valor'])
         summary.update({s:0 for s in SITUATIONS});summary.update({r['situacao']:r['n'] for r in counts})
-        return {'ok':True,'atualizado_em':meta['atualizado_em'].isoformat() if meta['atualizado_em'] else None,'total':total,'mais':pagina*tamanho<total,'dados':[r['payload'] for r in rows],'resumo':summary,'opcoes':{'unidades':UNITS,'situacoes':SITUATIONS,'transportadores':[r['transportador'] for r in carriers]}}
+        return {'ok':True,'atualizado_em':meta['atualizado_em'].isoformat() if meta['atualizado_em'] else None,'versao_consulta':meta['consolidado_em'].isoformat() if meta['consolidado_em'] else None,'total':total,'mais':pagina*tamanho<total,'dados':[r['payload'] for r in rows],'resumo':summary,'opcoes':{'unidades':UNITS,'situacoes':SITUATIONS,'transportadores':[r['transportador'] for r in carriers]}}
     return router
